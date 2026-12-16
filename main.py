@@ -33,10 +33,26 @@ def generate_response(client):
     return response  # chat completion object
 
 
+def get_tokens(response):
+    tokens = {}
+    if hasattr(response, "usage"):
+        tokens["prompt_tokens"] = response.usage.prompt_tokens
+        tokens["response_tokens"] = response.usage.completion_tokens
+    else:
+        raise RuntimeError("No response usage property. Possible failed API request")
+    return tokens
+
+
 def main():
     print("Hello from agent-py!")
-    response = generate_response(create_client(get_api()))
-    print(response.choices[0].message.content)
+    key = get_api()
+    client = create_client(key)
+    response = generate_response(client)
+    tokens = get_tokens(response)
+    print(
+        f"Prompt tokens: {tokens['prompt_tokens']}\nResponse tokens: {tokens['response_tokens']}"
+    )
+    print(f"Response:\n{response.choices[0].message.content}")
 
 
 if __name__ == "__main__":
