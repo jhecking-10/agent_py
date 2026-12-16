@@ -45,7 +45,7 @@ def get_tokens(response: ChatCompletion) -> dict[str, int]:
     return tokens
 
 
-def get_message_content(response: ChatCompletion) -> str | None:
+def get_message_content(response: ChatCompletion) -> str:
     content: str | None = response.choices[0].message.content
     if content is None:
         raise RuntimeError("Response has no message content")
@@ -58,7 +58,7 @@ def main() -> None:
     client: OpenAI = create_client(key)
     response: ChatCompletion = generate_response(client)
     tokens: dict[str, int] = get_tokens(response)
-    message_content: str | None = get_message_content(response)
+    message_content: str = get_message_content(response)
     print(
         f"Prompt tokens: {tokens['prompt_tokens']}\nResponse tokens: {tokens['response_tokens']}"
     )
