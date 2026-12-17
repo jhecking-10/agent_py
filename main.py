@@ -1,9 +1,21 @@
+import argparse
 import os
 
 from dotenv import load_dotenv
 from openai import OpenAI
 from openai.types.chat.chat_completion import ChatCompletion
 from openai.types.completion_usage import CompletionUsage
+
+
+def get_parsed_args() -> argparse.Namespace:
+    parser: argparse.ArgumentParser = argparse.ArgumentParser()
+    parser.add_argument(
+        "user_prompt",
+        type=str,
+        help="enter a prompt in quotation marks",
+    )
+    args: argparse.Namespace = parser.parse_args()
+    return args
 
 
 def get_api() -> str:
@@ -22,13 +34,13 @@ def create_client(key: str) -> OpenAI:
     return client
 
 
-def generate_response(client: OpenAI) -> ChatCompletion:
+def generate_response(client: OpenAI, user_prompt: str) -> ChatCompletion:
     response: ChatCompletion = client.chat.completions.create(
         model="openrouter/free",  # model ID
         messages=[  # list of message objects
             {
                 "role": "user",
-                "content": "When was the Python programming language created?",
+                "content": user_prompt,
             }
         ],
     )
@@ -46,6 +58,8 @@ def get_tokens(response: ChatCompletion) -> dict[str, int]:
 
 
 def get_message_content(response: ChatCompletion) -> str:
+    if not response.choices:
+        raise RuntimeError("No choices in response. Possible failed API request")
     content: str | None = response.choices[0].message.content
     if content is None:
         raise RuntimeError("Response has no message content")
@@ -54,11 +68,12 @@ def get_message_content(response: ChatCompletion) -> str:
 
 def main() -> None:
     print("Hello from agent_py!")
+    user_prompt: str = get_parsed_args().user_prompt
     key: str = get_api()
     client: OpenAI = create_client(key)
-    response: ChatCompletion = generate_response(client)
-    tokens: dict[str, int] = get_tokens(response)
+    response: ChatCompletion = generate_response(client, user_prompt)
     message_content: str = get_message_content(response)
+    tokens: dict[str, int] = get_tokens(response)
     print(
         f"Prompt tokens: {tokens['prompt_tokens']}\nResponse tokens: {tokens['response_tokens']}"
     )
