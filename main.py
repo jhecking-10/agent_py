@@ -35,14 +35,10 @@ def create_client(key: str) -> OpenAI:
 
 
 def generate_response(client: OpenAI, user_prompt: str) -> ChatCompletion:
+    messages: list = [{"role": "user", "content": user_prompt}]
     response: ChatCompletion = client.chat.completions.create(
         model="openrouter/free",  # model ID
-        messages=[  # list of message objects
-            {
-                "role": "user",
-                "content": user_prompt,
-            }
-        ],
+        messages=messages,  # list of message objects
     )
     return response  # chat completion object
 
