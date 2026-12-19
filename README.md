@@ -7,5 +7,5 @@ It's a small custom agent powered with free models from the [OpenRouter API](htt
 
 ---
 
-Note: the contents of the `calculator` directory were taken from Chapter 2, Lesson 1 of the aforementioned "Build an AI Agent" project.
+Note: the contents of the `calculator` directory were taken from Chapter 2, Lesson 1 of the aforementioned ["Build an AI Agent"](https://www.boot.dev/courses/build-ai-agent-python) project.
 None of the code in this folder is my own.

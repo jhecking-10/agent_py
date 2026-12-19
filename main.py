@@ -26,7 +26,7 @@ def get_api() -> str:
     load_dotenv()  # loads environment variables from .env
     api_key: str | None = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
-        raise RuntimeError("API key not found")
+        raise RuntimeError("Error: API key not found")
     return api_key
 
 
@@ -52,7 +52,9 @@ def generate_response(client: OpenAI, user_prompt: str) -> ChatCompletion:
 def get_tokens(response: ChatCompletion) -> dict[str, int]:
     usage: CompletionUsage | None = response.usage
     if usage is None:
-        raise RuntimeError("No response usage property. Possible failed API request")
+        raise RuntimeError(
+            "Error: No response usage property. Possible failed API request"
+        )
     tokens: dict[str, int] = {}
     tokens["prompt_tokens"] = usage.prompt_tokens
     tokens["response_tokens"] = usage.completion_tokens
@@ -61,10 +63,10 @@ def get_tokens(response: ChatCompletion) -> dict[str, int]:
 
 def get_message_content(response: ChatCompletion) -> str:
     if not response.choices:
-        raise RuntimeError("No choices in response. Possible failed API request")
+        raise RuntimeError("Error: No choices in response. Possible failed API request")
     content: str | None = response.choices[0].message.content
     if content is None:
-        raise RuntimeError("Response has no message content")
+        raise RuntimeError("Error: Response has no message content")
     return content
 
 
@@ -81,7 +83,7 @@ def main() -> None:
         print(
             f"User prompt: {user_prompt}\nPrompt tokens: {tokens['prompt_tokens']}\nResponse tokens: {tokens['response_tokens']}"
         )
-    print(f"Agent response:\n{message_content}")
+    print(f"LLM response:\n{message_content}")
 
 
 if __name__ == "__main__":
