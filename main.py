@@ -1,9 +1,10 @@
 import argparse
 import os
+import sys
 
 from dotenv import load_dotenv
 from openai import OpenAI
-from openai.types.chat.chat_completion import ChatCompletion
+from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 from openai.types.completion_usage import CompletionUsage
 
 
@@ -13,6 +14,9 @@ def get_parsed_args() -> argparse.Namespace:
         "user_prompt",
         type=str,
         help="enter a prompt in quotation marks",
+    )
+    parser.add_argument(
+        "-v", "--verbose", action="store_true", help="enables verbose output"
     )
     args: argparse.Namespace = parser.parse_args()
     return args
@@ -35,7 +39,9 @@ def create_client(key: str) -> OpenAI:
 
 
 def generate_response(client: OpenAI, user_prompt: str) -> ChatCompletion:
-    messages: list = [{"role": "user", "content": user_prompt}]
+    messages: list[ChatCompletionMessageParam] = [
+        {"role": "user", "content": user_prompt}
+    ]
     response: ChatCompletion = client.chat.completions.create(
         model="openrouter/free",  # model ID
         messages=messages,  # list of message objects
@@ -45,9 +51,9 @@ def generate_response(client: OpenAI, user_prompt: str) -> ChatCompletion:
 
 def get_tokens(response: ChatCompletion) -> dict[str, int]:
     usage: CompletionUsage | None = response.usage
-    tokens: dict[str, int] = {}
     if usage is None:
         raise RuntimeError("No response usage property. Possible failed API request")
+    tokens: dict[str, int] = {}
     tokens["prompt_tokens"] = usage.prompt_tokens
     tokens["response_tokens"] = usage.completion_tokens
     return tokens
@@ -63,17 +69,19 @@ def get_message_content(response: ChatCompletion) -> str:
 
 
 def main() -> None:
-    print("Hello from agent_py!")
+    print(f"Using Python version {sys.version}\nHello from agent_py!")
+    args: argparse.Namespace = get_parsed_args()
     user_prompt: str = get_parsed_args().user_prompt
     key: str = get_api()
     client: OpenAI = create_client(key)
     response: ChatCompletion = generate_response(client, user_prompt)
     message_content: str = get_message_content(response)
     tokens: dict[str, int] = get_tokens(response)
-    print(
-        f"Prompt tokens: {tokens['prompt_tokens']}\nResponse tokens: {tokens['response_tokens']}"
-    )
-    print(f"Response:\n{message_content}")
+    if args.verbose:
+        print(
+            f"User prompt: {user_prompt}\nPrompt tokens: {tokens['prompt_tokens']}\nResponse tokens: {tokens['response_tokens']}"
+        )
+    print(f"Agent response:\n{message_content}")
 
 
 if __name__ == "__main__":
