@@ -55,10 +55,10 @@ def get_tokens(response: ChatCompletion) -> dict[str, int]:
         raise RuntimeError(
             "Error: No response usage property. Possible failed API request"
         )
-    tokens: dict[str, int] = {}
-    tokens["prompt_tokens"] = usage.prompt_tokens
-    tokens["response_tokens"] = usage.completion_tokens
-    return tokens
+    return {
+        "prompt_tokens": usage.prompt_tokens,
+        "response_tokens": usage.completion_tokens,
+    }
 
 
 def get_message_content(response: ChatCompletion) -> str:
@@ -80,9 +80,9 @@ def main() -> None:
     message_content: str = get_message_content(response)
     tokens: dict[str, int] = get_tokens(response)
     if args.verbose:
-        print(
-            f"User prompt: {user_prompt}\nPrompt tokens: {tokens['prompt_tokens']}\nResponse tokens: {tokens['response_tokens']}"
-        )
+        print(f"User prompt: {user_prompt}")
+        print(f"Prompt tokens: {tokens['prompt_tokens']}")
+        print(f"Response tokens: {tokens['response_tokens']}")
     print(f"LLM response:\n{message_content}")
 
 
