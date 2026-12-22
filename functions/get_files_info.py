@@ -10,40 +10,41 @@ import os
 # os.listdir(): List the contents of a directory
 
 
-def get_absolute_path(working_dir: str) -> str:
-    return os.path.abspath(working_dir)
+def get_files_info(working_dir: str, target: str) -> None:
+    absolute_path: str = os.path.abspath(working_dir)
+    target_dir: str = os.path.normpath(os.path.join(absolute_path, target))
+    common_path: str = os.path.commonpath([absolute_path, target_dir])
+    target_name: str = "current" if target == "." else f"'{target}'"
 
+    print(f"Result for {target_name} directory:")
 
-def set_path_to_target(absolute_path: str, target_dir: str) -> str:
-    return os.path.normpath(os.path.join(absolute_path, target_dir))
-
-
-def validate_path(working_dir: str, target_dir: str = ".") -> str:
-    absolute_path: str = get_absolute_path(working_dir)
-    path_to_target: str = set_path_to_target(absolute_path, target_dir)
-    try:
-        is_valid_target: bool = (
-            os.path.commonpath([absolute_path, path_to_target]) == absolute_path
+    # validates path or prints error and exits function early
+    if common_path != absolute_path:
+        print(
+            f'    Error: Cannot list "{target}" (outside permitted working directory)'
         )
-        if not is_valid_target:
-            raise PermissionError
-        if not os.path.isdir(path_to_target) or target_dir == "":
-            raise NotADirectoryError
+        return
+    if target == "" or not os.path.isdir(target_dir):
+        print(f'    Error: Cannot list "{target}" (not a directory)')
+        return
 
-    except PermissionError:
-        return f'Error: "{target_dir}" is outside the permitted working directory'
-    except NotADirectoryError:
-        return f'Error: "{target_dir}" is not a directory'
+    items: list[str] = os.listdir(target_dir)
 
-    return f'Success: "{target_dir}" is within the working directory'
-
-
-def get_files_info() -> None:
-    pass
+    for item in items:
+        abs_item: str = os.path.join(target_dir, item)
+        print(
+            f"  - {item}: file_size={os.path.getsize(abs_item)} bytes, is_dir={os.path.isdir(abs_item)}"
+        )
 
 
 def main() -> None:
-    pass
+    current: str = os.getcwd()
+    print(f"Working dir: {current}")
+    print("Available targets:")
+    for dir in os.listdir():
+        print(dir)
+    target: str = input("Enter name of target directory: ")
+    get_files_info(current, target)
 
 
 if __name__ == "__main__":

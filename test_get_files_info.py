@@ -1,18 +1,15 @@
-from functions.get_files_info import validate_path
+from functions.get_files_info import get_files_info
 
 
 def main() -> None:
     test_cases: list[str] = [
         ".",
+        "pkg",
         "/bin",
         "../",
-        "main.py",
-        "",
-        "get_files_info.py",
-        "pkg",
     ]
     for case in test_cases:
-        print(validate_path("calculator", case))
+        get_files_info("calculator", case)
 
 
 if __name__ == "__main__":
