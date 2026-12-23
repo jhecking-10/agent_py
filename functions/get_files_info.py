@@ -2,9 +2,14 @@ import os
 
 
 def get_files_info(working_dir: str, target: str) -> None:
-    absolute_path: str = os.path.abspath(working_dir)
-    target_dir: str = os.path.normpath(os.path.join(absolute_path, target))
-    common_path: str = os.path.commonpath([absolute_path, target_dir])
+    try:
+        absolute_path: str = os.path.abspath(working_dir)
+        target_dir: str = os.path.normpath(os.path.join(absolute_path, target))
+        common_path: str = os.path.commonpath([absolute_path, target_dir])
+    except OSError as e:
+        print(f"    Error: {e.strerror}")
+        return
+
     target_name: str = "current" if target == "." else f'"{target}"'
 
     print(f"Result for {target_name} item:")
