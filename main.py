@@ -1,11 +1,14 @@
 import argparse
+import json
 import os
 import sys
 
 from dotenv import load_dotenv
 from openai import OpenAI
-from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
-from openai.types.completion_usage import CompletionUsage
+from openai.types import chat, completion_usage
+
+from call_function import available_functions
+from prompts import system_prompt
 
 
 def get_parsed_args() -> argparse.Namespace:
@@ -38,19 +41,22 @@ def create_client(key: str) -> OpenAI:
     return client
 
 
-def generate_response(client: OpenAI, user_prompt: str) -> ChatCompletion:
-    messages: list[ChatCompletionMessageParam] = [
-        {"role": "user", "content": user_prompt}
+def generate_response(client: OpenAI, user_prompt: str) -> chat.ChatCompletion:
+    messages: list[chat.ChatCompletionMessageParam] = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
     ]
-    response: ChatCompletion = client.chat.completions.create(
+    response: chat.ChatCompletion = client.chat.completions.create(
         model="openrouter/free",  # model ID
+        tools=available_functions,
         messages=messages,  # list of message objects
+        temperature=0,
     )
     return response  # chat completion object
 
 
-def get_tokens(response: ChatCompletion) -> dict[str, int]:
-    usage: CompletionUsage | None = response.usage
+def get_tokens(response: chat.ChatCompletion) -> dict[str, int]:
+    usage: completion_usage.CompletionUsage | None = response.usage
     if usage is None:
         raise RuntimeError(
             "Error: No response usage property. Possible failed API request"
@@ -61,13 +67,26 @@ def get_tokens(response: ChatCompletion) -> dict[str, int]:
     }
 
 
-def get_message_content(response: ChatCompletion) -> str:
+def get_message_content(response: chat.ChatCompletion) -> None:
     if not response.choices:
         raise RuntimeError("Error: No choices in response. Possible failed API request")
-    content: str | None = response.choices[0].message.content
-    if content is None:
-        raise RuntimeError("Error: Response has no message content")
-    return content
+
+    message: chat.ChatCompletionMessage = response.choices[0].message
+    calls: list[chat.ChatCompletionMessageToolCallUnion] | None = message.tool_calls
+
+    if calls:
+        for call in calls:
+            if call.type == "function":
+                func_args: dict[str, str] = json.loads(call.function.arguments or "{}")
+                print(f"Calling function: {call.function.name}({func_args})")
+
+    try:
+        content: str | None = message.content
+        if content is None:
+            raise RuntimeError("Response has no message content")
+        print(f"LLM response:\n{content}")
+    except RuntimeError as e:
+        print(f"    Error: {e}")
 
 
 def main() -> None:
@@ -76,14 +95,13 @@ def main() -> None:
     user_prompt: str = get_parsed_args().user_prompt
     key: str = get_api()
     client: OpenAI = create_client(key)
-    response: ChatCompletion = generate_response(client, user_prompt)
-    message_content: str = get_message_content(response)
+    response: chat.ChatCompletion = generate_response(client, user_prompt)
     tokens: dict[str, int] = get_tokens(response)
     if args.verbose:
         print(f"User prompt: {user_prompt}")
         print(f"Prompt tokens: {tokens['prompt_tokens']}")
         print(f"Response tokens: {tokens['response_tokens']}")
-    print(f"LLM response:\n{message_content}")
+    get_message_content(response)
 
 
 if __name__ == "__main__":
