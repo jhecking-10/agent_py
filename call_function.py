@@ -27,9 +27,9 @@ def call_function(
         function_args = json.loads(tool_call.function.arguments or "{}")
 
         if verbose:
-            print(f" - Calling function: {function_name}({function_args})")
+            print(f"  - Calling function: {function_name}({function_args})")
 
-        print(f" - Calling function: {function_name}")
+        print(f"  - Calling function: {function_name}")
 
         function_map: dict[str, Callable[...]] = {
             "get_file_content": get_file_content,
@@ -45,7 +45,7 @@ def call_function(
                 "content": f"Error: Unknown function: {function_name}",
             }
 
-        function_args["working_dir"] = "./calculator"
+        function_args["working_dir"] = "."
 
         func_call_result: str = function_map[function_name](**function_args)
 

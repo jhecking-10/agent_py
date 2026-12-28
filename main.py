@@ -85,7 +85,7 @@ def get_message_content(response: chat.ChatCompletion) -> None:
                     print(f"Calling function: {call.function.name}({func_args})")
                     result_message: dict | None = call_function(call)
                     if result_message and not result_message["content"]:
-                        print("Error: Result message has no content")
+                        print("Notice: Result message has no content")
                     print(result_message)
         elif message.content:
             print(f"LLM response:\n{content}")
