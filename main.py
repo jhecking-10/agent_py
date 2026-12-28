@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 from openai import OpenAI
 from openai.types import chat, completion_usage
 
-from call_function import available_functions
+from call_function import available_functions, call_function
 from prompts import system_prompt
 
 
@@ -71,22 +71,30 @@ def get_message_content(response: chat.ChatCompletion) -> None:
     if not response.choices:
         raise RuntimeError("Error: No choices in response. Possible failed API request")
 
-    message: chat.ChatCompletionMessage = response.choices[0].message
-    calls: list[chat.ChatCompletionMessageToolCallUnion] | None = message.tool_calls
-
-    if calls:
-        for call in calls:
-            if call.type == "function":
-                func_args: dict[str, str] = json.loads(call.function.arguments or "{}")
-                print(f"Calling function: {call.function.name}({func_args})")
-
     try:
+        message: chat.ChatCompletionMessage = response.choices[0].message
         content: str | None = message.content
-        if content is None:
-            raise RuntimeError("Response has no message content")
-        print(f"LLM response:\n{content}")
+        calls: list[chat.ChatCompletionMessageToolCallUnion] | None = message.tool_calls
+
+        if calls:
+            for call in calls:
+                if call.type == "function":
+                    func_args: dict[str, str] = json.loads(
+                        call.function.arguments or "{}"
+                    )
+                    print(f"Calling function: {call.function.name}({func_args})")
+                    result_message: dict | None = call_function(call)
+                    if result_message and not result_message["content"]:
+                        print("Error: Result message has no content")
+                    print(result_message)
+        elif message.content:
+            print(f"LLM response:\n{content}")
+        else:
+            raise RuntimeError(
+                "Error: Response has no message content and/or LLM failed to call a tool"
+            )
     except RuntimeError as e:
-        print(f"    Error: {e}")
+        print(f"    {e}")
 
 
 def main() -> None:

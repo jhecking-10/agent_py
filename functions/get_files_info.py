@@ -10,7 +10,7 @@ schema_get_files_info: chat.ChatCompletionToolUnionParam = {
         "parameters": {
             "type": "object",
             "properties": {
-                "directory": {
+                "target": {
                     "type": "string",
                     "description": "Directory path to list files from, relative to the working directory (default is the working directory itself)",
                 },
@@ -20,7 +20,7 @@ schema_get_files_info: chat.ChatCompletionToolUnionParam = {
 }
 
 
-def get_files_info(working_dir: str, target: str) -> None:
+def get_files_info(working_dir: str, target: str = ".") -> None:
     try:
         absolute_path: str = os.path.abspath(working_dir)
         target_dir: str = os.path.normpath(os.path.join(absolute_path, target))

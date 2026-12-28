@@ -1,5 +1,29 @@
 import os
 
+from openai.types import chat
+
+schema_write_file: chat.ChatCompletionToolUnionParam = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Writes content to a specifed file (creates one if it doesn't already exist",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Directory path to get file from, relative to working directory",
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Text content to add to file",
+                },
+            },
+            "required": ["file_path", "content"],
+        },
+    },
+}
+
 
 def write_file(working_dir: str, file_path: str, content: str) -> str:
     try:

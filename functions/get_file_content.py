@@ -3,7 +3,27 @@ import sys
 
 sys.path.append("../agent_py")  # access files in parent dir for import
 
+from openai.types import chat
+
 from config import MAX_CHARS
+
+schema_get_file_content: chat.ChatCompletionToolUnionParam = {
+    "type": "function",
+    "function": {
+        "name": "get_file_content",
+        "description": "Lists contents of a desired file in a specified working directory",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "Directory path to get file from, relative to the working directory",
+                },
+            },
+            "required": ["file_path"],
+        },
+    },
+}
 
 
 def get_file_content(working_dir: str, file_path: str) -> str | None:
