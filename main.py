@@ -1,7 +1,7 @@
 import argparse
 import json
 import os
-import sys
+import platform
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -20,6 +20,9 @@ def get_parsed_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "-v", "--verbose", action="store_true", help="enables verbose output"
+    )
+    parser.add_argument(
+        "-V", "--version", action="store_true", help="prints current program version"
     )
     args: argparse.Namespace = parser.parse_args()
     return args
@@ -98,13 +101,16 @@ def get_message_content(response: chat.ChatCompletion) -> None:
 
 
 def main() -> None:
-    print(f"Using Python version {sys.version}\nHello from agent_py!")
     args: argparse.Namespace = get_parsed_args()
     user_prompt: str = get_parsed_args().user_prompt
     key: str = get_api()
     client: OpenAI = create_client(key)
     response: chat.ChatCompletion = generate_response(client, user_prompt)
     tokens: dict[str, int] = get_tokens(response)
+    if args.version:
+        print(  # hard-coding project version temporarily
+            f"Running agent_py 0.1.0 using Python {platform.python_version()}"
+        )
     if args.verbose:
         print(f"User prompt: {user_prompt}")
         print(f"Prompt tokens: {tokens['prompt_tokens']}")
