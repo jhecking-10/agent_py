@@ -70,39 +70,31 @@ def get_tokens(response: chat.ChatCompletion) -> dict[str, int]:
     }
 
 
-def get_message_content(response: chat.ChatCompletion) -> None:
+def get_message_content(response: chat.ChatCompletion) -> str:
     if not response.choices:
-        raise RuntimeError("Error: No choices in response. Possible failed API request")
+        return "Error: No choices in response. Possible failed API request"
 
-    try:
-        message: chat.ChatCompletionMessage = response.choices[0].message
-        content: str | None = message.content
-        calls: list[chat.ChatCompletionMessageToolCallUnion] | None = message.tool_calls
-        args: argparse.Namespace = get_parsed_args()
+    message: chat.ChatCompletionMessage = response.choices[0].message
+    content: str | None = message.content
+    calls: list[chat.ChatCompletionMessageToolCallUnion] | None = message.tool_calls
+    args: argparse.Namespace = get_parsed_args()
 
-        if calls:
-            for call in calls:
-                if call.type == "function":
-                    func_args: dict[str, str] = json.loads(
-                        call.function.arguments or "{}"
-                    )
-                    if args.verbose:
-                        print(f"Calling function: {call.function.name}({func_args})")
+    if calls:
+        for call in calls:
+            if call.type == "function":
+                func_args: dict[str, str] = json.loads(call.function.arguments or "{}")
 
-                    result_message: dict | None = call_function(call)
+                if args.verbose:
+                    print(f"Calling function: {call.function.name}({func_args})")
 
-                    if result_message and not result_message["content"]:
-                        print("Notice: Result message has no content")
+                result_message: dict | None = call_function(call)
 
-                    print(result_message)
-        elif message.content:
-            print(f"LLM response:\n{content}")
-        else:
-            raise RuntimeError(
-                "Error: Response has no message content and/or LLM failed to call a tool"
-            )
-    except RuntimeError as e:
-        print(f"    {e}")
+                if result_message:
+                    if not result_message["content"]:
+                        return "Error: Result message has no content"
+                    return f"Result:\n{result_message['content']}"
+
+    return f"LLM response:\n{content}"
 
 
 def main() -> None:
@@ -120,7 +112,7 @@ def main() -> None:
         print(f"User prompt: {user_prompt}")
         print(f"Prompt tokens: {tokens['prompt_tokens']}")
         print(f"Response tokens: {tokens['response_tokens']}")
-    get_message_content(response)
+    print(get_message_content(response))
 
 
 if __name__ == "__main__":
