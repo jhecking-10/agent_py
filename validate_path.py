@@ -3,17 +3,13 @@ import os
 
 # from CH2, L2: the target_dir parameter is the relative path within
 # the working directory and will be allowed to be chosen by the LLM
-def validate_path(working_dir: str, target_dir: str) -> bool | str:
-    try:
-        absolute_path: str = os.path.abspath(working_dir)
-        path_to_target: str = os.path.normpath(os.path.join(absolute_path, target_dir))
-        if not os.path.isdir(path_to_target):
-            raise NotADirectoryError
-        common_subpath: str = os.path.commonpath([absolute_path, path_to_target])
-        return common_subpath == absolute_path
-
-    except OSError as e:
-        return f"Error: {e!r}"
+def validate_path(working_directory: str, target_path: str) -> str:
+    absolute_path: str = os.path.abspath(working_directory)
+    path_to_target: str = os.path.normpath(os.path.join(absolute_path, target_path))
+    common_subpath: str = os.path.commonpath([absolute_path, path_to_target])
+    if common_subpath != absolute_path:
+        raise ValueError("Target outside permitted working directory")
+    return path_to_target
 
 
 # the above function only checks that the target directory isn't
@@ -27,7 +23,8 @@ def main() -> None:
     try:
         working: str = input("Working: ")
         target: str = input("Target: ")
-        print(validate_path(working, target))
+        result: str = validate_path(working, target)
+        print(result)
     except KeyboardInterrupt:
         print("\nError: User canceled program execution")
 

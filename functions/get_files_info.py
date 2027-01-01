@@ -1,6 +1,11 @@
 import os
+import sys
 
 from openai.types import chat
+
+sys.path.append("../agent_py")
+
+from validate_path import validate_path
 
 schema_get_files_info: chat.ChatCompletionToolUnionParam = {
     "type": "function",
@@ -20,52 +25,35 @@ schema_get_files_info: chat.ChatCompletionToolUnionParam = {
 }
 
 
-def get_files_info(working_dir: str, target: str = ".") -> None:
-    try:
-        absolute_path: str = os.path.abspath(working_dir)
-        target_dir: str = os.path.normpath(os.path.join(absolute_path, target))
-        common_path: str = os.path.commonpath([absolute_path, target_dir])
-    except OSError as e:
-        print(f"    Error: {e.strerror}")
-        return
-
-    target_name: str = "current" if target == "." else f'"{target}"'
-
-    print(f"Result for {target_name} item:")
-
-    # validates path and continues or prints error and exits function early
-    if common_path != absolute_path:
-        print(f'    Error: Cannot list "{target}" (outside current working directory)')
-        return
-    if target == "" or not os.path.isdir(target_dir):
-        print(f'    Error: Cannot list "{target}" (not a directory)')
-        return
+def get_files_info(working_directory: str, target_directory: str = ".") -> str:
+    path_to_target: str = validate_path(working_directory, target_directory)
+    files_info: list[str] = []
 
     # OSError handles PermissionError, FileNotFoundError, or NotADirectoryError
     # potentially raised by os.listdir() or os.path.getsize()
-    try:
-        dir_items: list[str] = os.listdir(target_dir)
-    except OSError as e:
-        # prints OS's human-readable error string
-        print(f"    Error: {e.strerror}")
-        return
 
-    for item in dir_items:
-        abs_item: str = os.path.join(target_dir, item)
-        try:
-            item_size: int = os.path.getsize(abs_item)
-        except OSError as e:
-            print(f"  - {item}: Error: {e.strerror}")
-            continue
-        print(
-            f"  - {item}: file_size={item_size} bytes, is_dir={os.path.isdir(abs_item)}"
-        )
+    try:
+        dir_items: list[str] = os.listdir(path_to_target)
+        for item in dir_items:
+            abs_item: str = os.path.join(path_to_target, item)
+            try:
+                item_size: int = os.path.getsize(abs_item)
+            except OSError as e:
+                files_info.append(f"  - {item}: Error: {e.strerror}")
+                continue
+            files_info.append(
+                f"  - {item}: file_size={item_size} bytes, is_dir={os.path.isdir(abs_item)}"
+            )
+    except OSError as e:
+        return f"Error: {e}"
+
+    return "\n".join(files_info)
 
 
 def main() -> None:
-    current: str = input("Enter path to desired directory: ")
-    target: str = input("Enter name of target item: ")
-    get_files_info(current, target)
+    current: str = input("Working: ")
+    target: str = input("Target: ")
+    print(get_files_info(current, target))
 
 
 if __name__ == "__main__":
