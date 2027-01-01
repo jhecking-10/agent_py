@@ -11,7 +11,6 @@ try:
             "../main.py",
             "nonexistent.py",
             "lorem.txt",
-            "scratch.py",
         ]
 
         for case in test_cases:

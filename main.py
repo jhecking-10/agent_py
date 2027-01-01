@@ -78,6 +78,7 @@ def get_message_content(response: chat.ChatCompletion) -> None:
         message: chat.ChatCompletionMessage = response.choices[0].message
         content: str | None = message.content
         calls: list[chat.ChatCompletionMessageToolCallUnion] | None = message.tool_calls
+        args: argparse.Namespace = get_parsed_args()
 
         if calls:
             for call in calls:
@@ -85,10 +86,14 @@ def get_message_content(response: chat.ChatCompletion) -> None:
                     func_args: dict[str, str] = json.loads(
                         call.function.arguments or "{}"
                     )
-                    print(f"Calling function: {call.function.name}({func_args})")
+                    if args.verbose:
+                        print(f"Calling function: {call.function.name}({func_args})")
+
                     result_message: dict | None = call_function(call)
+
                     if result_message and not result_message["content"]:
                         print("Notice: Result message has no content")
+
                     print(result_message)
         elif message.content:
             print(f"LLM response:\n{content}")

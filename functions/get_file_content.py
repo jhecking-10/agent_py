@@ -11,13 +11,13 @@ schema_get_file_content: chat.ChatCompletionToolUnionParam = {
     "type": "function",
     "function": {
         "name": "get_file_content",
-        "description": "Lists contents of a desired file in a specified working directory",
+        "description": "List contents of a desired file in a specified working directory",
         "parameters": {
             "type": "object",
             "properties": {
-                "file_path": {
+                "target_file": {
                     "type": "string",
-                    "description": "Directory path to get file from, relative to the working directory",
+                    "description": "Directory path to get file from (relative to the working directory)",
                 },
             },
             "required": ["target_file"],
