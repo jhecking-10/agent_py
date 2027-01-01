@@ -51,9 +51,13 @@ def get_files_info(working_directory: str, target_directory: str = ".") -> str:
 
 
 def main() -> None:
-    current: str = input("Working: ")
-    target: str = input("Target: ")
-    print(get_files_info(current, target))
+    try:
+        working: str = input("Working: ")
+        target: str = input("Target: ")
+        result: str = get_files_info(working, target)
+        print(result)
+    except KeyboardInterrupt:
+        print("\nError: User canceled program execution")
 
 
 if __name__ == "__main__":

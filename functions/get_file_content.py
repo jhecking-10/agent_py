@@ -1,11 +1,11 @@
-import os
 import sys
-
-sys.path.append("../agent_py")  # access files in parent dir for import
 
 from openai.types import chat
 
+sys.path.append("../agent_py")
+
 from config import MAX_CHARS
+from validate_path import validate_path
 
 schema_get_file_content: chat.ChatCompletionToolUnionParam = {
     "type": "function",
@@ -20,41 +20,35 @@ schema_get_file_content: chat.ChatCompletionToolUnionParam = {
                     "description": "Directory path to get file from, relative to the working directory",
                 },
             },
-            "required": ["file_path"],
+            "required": ["target_file"],
         },
     },
 }
 
 
-def get_file_content(working_dir: str, file_path: str) -> str | None:
-    try:
-        absolute_path: str = os.path.abspath(working_dir)
-        target_file: str = os.path.normpath(os.path.join(absolute_path, file_path))
-        common_path: str = os.path.commonpath([absolute_path, target_file])
-    except OSError as e:
-        return f"    Error: {e.strerror}"
-
-    if common_path != absolute_path:
-        return f'    Error: Cannot read "{file_path}" as it is outside the permitted working directory'
-    if not os.path.isfile(target_file):
-        return f'    Error: File not found or is not a regular file: "{file_path}"'
+def get_file_content(working_directory: str, target_file: str) -> str:
+    file_path: str = validate_path(working_directory, target_file)
 
     # reads file and returns contents (10,000 chars max)
-    with open(target_file) as file:
-        content: str = file.read(MAX_CHARS)
-        # checks if chars exist past limit
-        if file.read(1):
-            content += f'[...File "{file_path}" truncated at {MAX_CHARS} characters]'
-        return content
+    try:
+        with open(file_path) as file:
+            content: str = file.read(MAX_CHARS)
+            # checks if characters exist past set limit
+            if file.read(1):
+                content += f'Error: [...File "{file_path}" truncated at {MAX_CHARS:,} characters]'
+            return content
+    except OSError as e:
+        return f"Error: {e}"
 
 
 def main() -> None:
-    print(
-        get_file_content(
-            input("Enter path to desired directory: "),
-            input("Enter path to desired file: "),
-        )
-    )
+    try:
+        working: str = input("Working: ")
+        target: str = input("Target: ")
+        result: str = get_file_content(working, target)
+        print(result)
+    except KeyboardInterrupt:
+        print("\nError: User canceled program execution")
 
 
 if __name__ == "__main__":
