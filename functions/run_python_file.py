@@ -61,7 +61,7 @@ def run_python_file(
     agent_output: str = f"STDOUT: {agent_task.stdout}\nSTDERR: {agent_task.stderr}"
 
     if exit_code != 0:
-        agent_output += f"Process exited with code {exit_code}"
+        agent_output += f"\nError: Process exited with code {exit_code}"
     if not agent_task.stdout and not agent_task.stderr:
-        agent_output += "No output detected"
+        agent_output += "\nError: No output detected"
     return agent_output
